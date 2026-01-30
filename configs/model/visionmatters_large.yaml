@@ -1,0 +1,55 @@
+# VisionMatters Large Model Configuration
+
+# ViTAR Encoder
+vitar:
+  model_name: "google/vit-large-patch16-224"
+  hidden_size: 1024
+  patch_size: 16
+  freeze: false
+
+# Resolution Predictor
+resolution_predictor:
+  enabled: true
+  feature_dim: 128
+  hidden_dim: 256
+  min_resolution: 56
+  max_resolution: 672
+
+# Q-Former Bridge
+qformer:
+  hidden_size: 1024
+  num_layers: 8
+  num_heads: 16
+  num_query_tokens: 64
+  dropout: 0.1
+
+# VLM Backbone
+vlm:
+  model_name: "Qwen/Qwen2-VL-2B-Instruct"
+  hidden_size: 1536
+
+# LoRA Adapter
+lora:
+  enabled: true
+  r: 32
+  alpha: 64
+  dropout: 0.05
+  target_modules:
+    - q_proj
+    - v_proj
+    - k_proj
+    - o_proj
+
+# Regression Head
+head:
+  prediction_length: 96
+  hidden_dim: 1536
+  dropout: 0.1
+  num_layers: 3
+
+# Differentiable Renderer
+renderer:
+  sigma: 1.5
+  num_colors: 64
+  default_pixel_ratio: 1.0
+  channel_height_pixels: 16

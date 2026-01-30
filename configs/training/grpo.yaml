@@ -1,0 +1,76 @@
+# GRPO Reinforcement Learning Training Configuration
+
+# Output
+output_dir: ./outputs/grpo
+overwrite_output_dir: false
+
+# Training loop
+num_epochs: 5
+max_steps: 50000
+eval_steps: 500
+save_steps: 2000
+logging_steps: 50
+
+# Batch size (smaller for RL)
+per_device_train_batch_size: 4
+per_device_eval_batch_size: 8
+gradient_accumulation_steps: 8
+
+# Optimizer (lower LR for RL)
+optimizer:
+  name: adamw
+  lr: 1e-5
+  weight_decay: 0.01
+  betas: [0.9, 0.999]
+  eps: 1e-8
+
+# Learning rate scheduler
+scheduler:
+  type: cosine
+  warmup_steps: 500
+  warmup_ratio: 0.0
+  min_lr_ratio: 0.1
+
+# Gradient
+max_grad_norm: 0.5
+
+# Mixed precision
+fp16: false
+bf16: true
+
+# GRPO specific
+grpo:
+  num_samples: 4
+  temperature: 1.0
+  kl_coef: 0.1
+  update_ref_every: 1000  # Update reference model every N steps
+
+# Reward weights (can be overridden per domain)
+rewards:
+  r_mse: 1.0
+  r_mae: 0.3
+  r_domain: 0.4
+  r_trend: 0.3
+  r_seasonality: 0.2
+  r_smoothness: 0.15
+  r_autocorrelation: 0.1
+  r_correlation: 0.2
+  r_cross_channel: 0.1
+  r_window: 0.15
+
+# Checkpointing
+save_total_limit: 5
+save_best_only: true
+
+# Early stopping
+early_stopping:
+  enabled: true
+  patience: 10
+  metric: mean_reward
+  mode: max
+
+# Logging
+use_wandb: true
+use_tensorboard: true
+wandb_project: visionmatters-grpo
+log_level: INFO

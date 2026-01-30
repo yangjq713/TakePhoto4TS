@@ -1,0 +1,34 @@
+# === OS ===
+.DS_Store
+Thumbs.db
+
+# === IDE ===
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# === Python ===
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+dist/
+build/
+*.so
+.eggs/
+
+# === Virtual Environments ===
+venv/
+.venv/
+env/
+
+# === Project Specific ===
+outputs/
+data/
+logs/
+wandb/
+.claude/
+
+# === Codebase (managed as git submodules) ===
+Codebase/.DS_Store

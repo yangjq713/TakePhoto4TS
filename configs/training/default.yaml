@@ -1,0 +1,64 @@
+# Default Training Configuration
+
+# Output
+output_dir: ./outputs
+overwrite_output_dir: false
+
+# Training loop
+num_epochs: 10
+max_steps: -1  # -1 means use num_epochs
+eval_steps: 1000
+save_steps: 5000
+logging_steps: 100
+
+# Batch size
+per_device_train_batch_size: 8
+per_device_eval_batch_size: 16
+gradient_accumulation_steps: 4
+
+# Optimizer
+optimizer:
+  name: adamw
+  lr: 1e-4
+  weight_decay: 0.01
+  betas: [0.9, 0.999]
+  eps: 1e-8
+
+# Learning rate scheduler
+scheduler:
+  type: cosine
+  warmup_steps: 1000
+  warmup_ratio: 0.0
+  min_lr_ratio: 0.01
+
+# Gradient
+max_grad_norm: 1.0
+
+# Mixed precision
+fp16: false
+bf16: true
+
+# Distributed
+distributed_strategy: ddp
+
+# Checkpointing
+save_total_limit: 3
+save_best_only: true
+resume_from_checkpoint: null
+
+# Early stopping
+early_stopping:
+  enabled: true
+  patience: 5
+  metric: eval_mse
+  mode: min
+
+# Logging
+use_wandb: false
+use_tensorboard: true
+wandb_project: visionmatters
+log_level: INFO
+
+# Reproducibility
+seed: 42
+deterministic: false

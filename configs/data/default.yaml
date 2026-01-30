@@ -1,0 +1,30 @@
+# Default Data Configuration
+
+# Data root directory
+root_path: ./data
+
+# Datasets to use (auto-downloaded on first access)
+datasets:
+  - name: ETTh1
+    weight: 1.0
+    domain: energy
+  - name: ETTh2
+    weight: 1.0
+    domain: energy
+
+# Time series parameters
+context_length: 512
+prediction_length: 96
+stride: 1
+
+# Data augmentation
+augmentation:
+  enabled: false
+  noise_std: 0.01
+  scale_range: [0.9, 1.1]
+
+# DataLoader settings
+batch_size: 32
+num_workers: 4
+pin_memory: true
+prefetch_factor: 2

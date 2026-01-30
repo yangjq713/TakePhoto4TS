@@ -1,0 +1,12 @@
+[submodule "Codebase/chronos-forecasting"]
+	path = Codebase/chronos-forecasting
+	url = https://github.com/amazon-science/chronos-forecasting.git
+[submodule "Codebase/MIRA"]
+	path = Codebase/MIRA
+	url = https://github.com/microsoft/MIRA.git
+[submodule "Codebase/Time-Series-Library"]
+	path = Codebase/Time-Series-Library
+	url = https://github.com/thuml/Time-Series-Library.git
+[submodule "Codebase/uni2ts"]
+	path = Codebase/uni2ts
+	url = https://github.com/SalesforceAIResearch/uni2ts.git

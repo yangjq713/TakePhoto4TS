@@ -1,0 +1,20 @@
+# VisionMatters Main Configuration
+# Use Hydra for configuration management
+
+defaults:
+  - model: visionmatters_base
+  - data: default
+  - training: default
+  - _self_
+
+# Run settings
+run_name: null  # Auto-generated if null
+seed: 42
+
+# Hydra settings
+hydra:
+  run:
+    dir: outputs/${now:%Y-%m-%d}/${now:%H-%M-%S}
+  sweep:
+    dir: multirun/${now:%Y-%m-%d}/${now:%H-%M-%S}
+    subdir: ${hydra.job.num}

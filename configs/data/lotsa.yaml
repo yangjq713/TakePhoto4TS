@@ -1,0 +1,52 @@
+# LotSA-style Multi-Dataset Configuration
+
+root_path: ./data
+
+# Multiple datasets with weights
+datasets:
+  # Energy domain
+  - name: electricity
+    weight: 1.0
+    domain: energy
+  - name: solar_energy
+    weight: 0.8
+    domain: energy
+  - name: ETTh1
+    weight: 0.5
+    domain: energy
+  - name: ETTh2
+    weight: 0.5
+    domain: energy
+  - name: ETTm1
+    weight: 0.5
+    domain: energy
+  - name: ETTm2
+    weight: 0.5
+    domain: energy
+
+  # Traffic domain
+  - name: traffic
+    weight: 1.0
+    domain: traffic
+
+  # Finance domain
+  - name: exchange_rate
+    weight: 0.5
+    domain: finance
+
+# Time series parameters
+context_length: 512
+prediction_length: 96
+stride: 24  # Larger stride for more data
+
+# Data augmentation
+augmentation:
+  enabled: true
+  noise_std: 0.01
+  scale_range: [0.95, 1.05]
+
+# DataLoader settings
+batch_size: 64
+num_workers: 8
+pin_memory: true
+prefetch_factor: 4
