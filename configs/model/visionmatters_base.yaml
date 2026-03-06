@@ -1,55 +1,24 @@
-# VisionMatters Base Model Configuration
+# VisionMatters Lightweight Baseline
 
-# ViTAR Encoder
-vitar:
-  model_name: "google/vit-base-patch16-224"  # Fallback to standard ViT
-  hidden_size: 768
-  patch_size: 16
-  freeze: false
+model:
+  vitar_model_name: "google/vit-base-patch16-224"
+  vitar_hidden_size: 768
+  vitar_patch_size: 16
+  vitar_freeze: true
 
-# Resolution Predictor
-resolution_predictor:
-  enabled: true
-  feature_dim: 64
-  hidden_dim: 128
-  min_resolution: 56
-  max_resolution: 448
+  image_size: 224
+  renderer_line_width: 2
+  renderer_layout: stacked
 
-# Q-Former Bridge
-qformer:
-  hidden_size: 768
-  num_layers: 6
-  num_heads: 12
-  num_query_tokens: 32
-  dropout: 0.1
+  use_qformer: false
+  qformer_num_layers: 2
+  qformer_num_heads: 12
+  qformer_num_query_tokens: 32
 
-# VLM Backbone (optional - can be disabled for faster training)
-vlm:
-  model_name: null  # Set to "Qwen/Qwen2-VL-2B-Instruct" to enable
-  hidden_size: 1536
+  vlm_model_name: null
 
-# LoRA Adapter
-lora:
-  enabled: false  # Enable when using VLM
-  r: 16
-  alpha: 32
-  dropout: 0.05
-  target_modules:
-    - q_proj
-    - v_proj
-    - k_proj
-    - o_proj
-
-# Regression Head
-head:
   prediction_length: 96
-  hidden_dim: 768
-  dropout: 0.1
-  num_layers: 2
-
-# Differentiable Renderer
-renderer:
-  sigma: 1.5
-  num_colors: 64
-  default_pixel_ratio: 1.0
-  channel_height_pixels: 16
+  head_hidden_dim: 768
+  head_dropout: 0.1
+  head_num_layers: 2
+  head_pooling: mean

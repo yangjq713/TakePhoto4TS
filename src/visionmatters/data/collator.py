@@ -81,7 +81,10 @@ class VisionMattersCollator:
             "domains": domains,
         }
 
-        # Include stats if available
+        # Stack pre-rendered images if available
+        if "image" in batch[0]:
+            result["images"] = torch.stack([item["image"] for item in batch])
+
         if "stats" in batch[0]:
             result["stats"] = [item["stats"] for item in batch]
 

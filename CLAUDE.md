@@ -131,3 +131,31 @@ VisionMatters/
 3. **端到端可微**: 从分辨率预测到图像渲染全程可微分
 4. **变分辨率支持**: ViTAR + Fuzzy Position Encoding 支持任意分辨率输入
 5. **多领域奖励**: GRPO支持10+奖励函数，可按领域配置权重
+
+### 2026-03-06 Lightweight Baseline 重构
+
+**动机**: 原架构（可微渲染+ViTAR+QFormer+Qwen2-VL+GRPO）模块过多，算力开销过大。
+基于 Data-Centric AI 调研，采用"最轻架构先跑通 baseline"策略。
+
+**架构变更**:
+```
+旧: TS → LearnableResPred → DiffRenderer → ViTAR(变分辨率) → QFormer(6层) → Qwen2-VL → Head
+新: TS → StaticPILRenderer(离线) → FrozenViT(224固定) → RegressionHead
+```
+
+**修改的文件**:
+- `src/visionmatters/config/model_config.py` — 简化配置，冻结ViT默认开，VLM/QFormer默认关
+- `src/visionmatters/models/visionmatters.py` — 模型接受 images 输入而非 time_series
+- `src/visionmatters/data/dataset.py` — __getitem__ 中调用 static_renderer 渲染图像
+- `src/visionmatters/data/collator.py` — 堆叠预渲染图像 (B,3,224,224)
+- `src/visionmatters/training/trainer.py` — _train_step 传递 images 给模型
+- `scripts/train.py` — build_model_config 简化，dataset 传入渲染参数
+- `configs/model/visionmatters_base.yaml` — 新 baseline 配置
+- `src/visionmatters/data/__init__.py` — 导出 static_renderer
+
+**新增的文件**:
+- `src/visionmatters/data/static_renderer.py` — 快速 PIL 折线图渲染器（非可微，~1ms/图）
+
+**保留但不再主路径使用的文件**:
+- `src/visionmatters/data/ts_to_image.py` — 旧可微渲染器（留作参考）
+- `src/visionmatters/models/qformer_bridge.py` — QFormer（可通过 use_qformer=True 启用）

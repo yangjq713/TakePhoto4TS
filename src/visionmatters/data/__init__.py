@@ -2,7 +2,7 @@
 
 from .loaders import UnifiedDataLoader, DatasetRegistry
 from .dataset import VisionMattersDataset, WindowDataset
-from .ts_to_image import TimeSeriesImageRenderer, DifferentiableRenderer
+from .static_renderer import render_ts_to_image
 from .collator import VisionMattersCollator
 
 __all__ = [
@@ -10,7 +10,6 @@ __all__ = [
     "DatasetRegistry",
     "VisionMattersDataset",
     "WindowDataset",
-    "TimeSeriesImageRenderer",
-    "DifferentiableRenderer",
+    "render_ts_to_image",
     "VisionMattersCollator",
 ]

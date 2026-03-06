@@ -11,6 +11,8 @@ from torch.utils.data import Dataset
 from typing import Dict, List, Optional, Callable, Any, Union
 import numpy as np
 
+from .static_renderer import render_ts_to_image
+
 
 class VisionMattersDataset(Dataset):
     """
@@ -28,21 +30,20 @@ class VisionMattersDataset(Dataset):
         stride: int = 1,
         transform: Optional[Callable] = None,
         normalize: bool = True,
+        render_images: bool = True,
+        image_size: int = 224,
+        renderer_line_width: int = 2,
+        renderer_layout: str = "stacked",
     ):
-        """
-        Args:
-            data: List of dicts with "values" (C, T), "domain", "item_id"
-            context_length: Number of historical time steps
-            prediction_length: Number of future time steps to predict
-            stride: Stride for sliding window
-            transform: Optional transform function
-            normalize: Whether to normalize data
-        """
         self.context_length = context_length
         self.prediction_length = prediction_length
         self.stride = stride
         self.transform = transform
         self.normalize = normalize
+        self.render_images = render_images
+        self.image_size = image_size
+        self.renderer_line_width = renderer_line_width
+        self.renderer_layout = renderer_layout
 
         # Build sample index
         self.samples = []
@@ -119,7 +120,7 @@ class VisionMattersDataset(Dataset):
         if self.transform:
             context, target = self.transform(context, target)
 
-        return {
+        result = {
             "context": torch.tensor(context, dtype=torch.float32),
             "target": torch.tensor(target, dtype=torch.float32),
             "num_channels": context.shape[0],
@@ -127,6 +128,18 @@ class VisionMattersDataset(Dataset):
             "item_id": sample["item_id"],
             "stats": stats,
         }
+
+        if self.render_images:
+            image = render_ts_to_image(
+                context,
+                height=self.image_size,
+                width=self.image_size,
+                line_width=self.renderer_line_width,
+                layout=self.renderer_layout,
+            )
+            result["image"] = torch.tensor(image, dtype=torch.float32)
+
+        return result
 
     def _normalize(
         self,

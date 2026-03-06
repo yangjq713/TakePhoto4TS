@@ -252,17 +252,30 @@ class VisionMattersTrainer:
 
     def _train_step(self, batch: Dict[str, torch.Tensor]) -> float:
         """Single training step."""
-        # Move batch to device
-        context = batch["context"].to(self.device)
         target = batch["target"].to(self.device)
+        channel_mask = batch.get("channel_mask")
+        if channel_mask is not None:
+            channel_mask = channel_mask.to(self.device)
+        num_channels = batch["num_channels"].max().item()
+
+        # Use pre-rendered images if available, else fall back to context
+        if "images" in batch:
+            model_input = batch["images"].to(self.device)
+            fwd_kwargs = dict(
+                images=model_input, labels=target,
+                num_channels=num_channels, channel_mask=channel_mask,
+            )
+        else:
+            model_input = batch["context"].to(self.device)
+            fwd_kwargs = dict(time_series=model_input, labels=target)
 
         # Forward pass with optional AMP
         if self.use_amp:
             with autocast(dtype=self.amp_dtype):
-                outputs = self.model(context, labels=target)
+                outputs = self.model(**fwd_kwargs)
                 loss = outputs["loss"] / self.args.gradient_accumulation_steps
         else:
-            outputs = self.model(context, labels=target)
+            outputs = self.model(**fwd_kwargs)
             loss = outputs["loss"] / self.args.gradient_accumulation_steps
 
         # Backward pass
@@ -311,10 +324,16 @@ class VisionMattersTrainer:
 
         with torch.no_grad():
             for batch in self.eval_dataloader:
-                context = batch["context"].to(self.device)
                 target = batch["target"].to(self.device)
+                num_channels = batch["num_channels"].max().item()
 
-                outputs = self.model(context)
+                if "images" in batch:
+                    outputs = self.model(
+                        images=batch["images"].to(self.device),
+                        num_channels=num_channels,
+                    )
+                else:
+                    outputs = self.model(batch["context"].to(self.device))
                 predictions = outputs["predictions"]
 
                 all_preds.append(predictions.cpu())

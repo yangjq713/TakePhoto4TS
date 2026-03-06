@@ -48,50 +48,10 @@ def load_config(config_path: str = None):
 
 
 def build_model_config(cfg: dict) -> VisionMattersConfig:
-    """Build model config from dict."""
+    """Build model config from flat or nested dict."""
     model_cfg = cfg.get("model", {})
-
-    return VisionMattersConfig(
-        # ViTAR
-        vitar_model_name=model_cfg.get("vitar", {}).get("model_name", "google/vit-base-patch16-224"),
-        vitar_hidden_size=model_cfg.get("vitar", {}).get("hidden_size", 768),
-        vitar_patch_size=model_cfg.get("vitar", {}).get("patch_size", 16),
-        vitar_freeze=model_cfg.get("vitar", {}).get("freeze", False),
-
-        # Resolution predictor
-        use_learnable_resolution=model_cfg.get("resolution_predictor", {}).get("enabled", True),
-        resolution_feature_dim=model_cfg.get("resolution_predictor", {}).get("feature_dim", 64),
-        resolution_hidden_dim=model_cfg.get("resolution_predictor", {}).get("hidden_dim", 128),
-        min_resolution=model_cfg.get("resolution_predictor", {}).get("min_resolution", 56),
-        max_resolution=model_cfg.get("resolution_predictor", {}).get("max_resolution", 448),
-
-        # Q-Former
-        qformer_hidden_size=model_cfg.get("qformer", {}).get("hidden_size", 768),
-        qformer_num_layers=model_cfg.get("qformer", {}).get("num_layers", 6),
-        qformer_num_heads=model_cfg.get("qformer", {}).get("num_heads", 12),
-        qformer_num_query_tokens=model_cfg.get("qformer", {}).get("num_query_tokens", 32),
-        qformer_dropout=model_cfg.get("qformer", {}).get("dropout", 0.1),
-
-        # VLM
-        vlm_model_name=model_cfg.get("vlm", {}).get("model_name"),
-        vlm_hidden_size=model_cfg.get("vlm", {}).get("hidden_size", 1536),
-
-        # LoRA
-        lora_enabled=model_cfg.get("lora", {}).get("enabled", False),
-        lora_r=model_cfg.get("lora", {}).get("r", 16),
-        lora_alpha=model_cfg.get("lora", {}).get("alpha", 32),
-        lora_dropout=model_cfg.get("lora", {}).get("dropout", 0.05),
-
-        # Head
-        prediction_length=model_cfg.get("head", {}).get("prediction_length", 96),
-        head_hidden_dim=model_cfg.get("head", {}).get("hidden_dim", 768),
-        head_dropout=model_cfg.get("head", {}).get("dropout", 0.1),
-        head_num_layers=model_cfg.get("head", {}).get("num_layers", 2),
-
-        # Renderer
-        renderer_sigma=model_cfg.get("renderer", {}).get("sigma", 1.5),
-        renderer_num_colors=model_cfg.get("renderer", {}).get("num_colors", 64),
-    )
+    # Support flat keys (new) directly
+    return VisionMattersConfig.from_dict(model_cfg)
 
 
 def build_training_args(cfg: dict) -> TrainingArguments:
@@ -194,6 +154,10 @@ def main():
         data=all_data,
         context_length=context_length,
         prediction_length=prediction_length,
+        render_images=True,
+        image_size=model_config.image_size,
+        renderer_line_width=model_config.renderer_line_width,
+        renderer_layout=model_config.renderer_layout,
     )
 
     logger.info(f"Train dataset: {len(train_dataset)} samples")
